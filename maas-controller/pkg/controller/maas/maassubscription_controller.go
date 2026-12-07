@@ -234,7 +234,7 @@ func unlimitedTokenLimit(members []subInfo) map[string]any {
 	return map[string]any{
 		"when": []any{
 			map[string]any{
-				"predicate": fmt.Sprintf(`(%s) && !request.path.endsWith("/v1/models")`, strings.Join(matches, " || ")),
+				"predicate": "(" + strings.Join(matches, " || ") + ") && " + modelDiscoveryExemption,
 			},
 		},
 	}
@@ -1315,7 +1315,7 @@ func subscriptionAPIKeyRevocationJob(subscription *maasv1alpha1.MaaSSubscription
 
 func subscriptionAPIKeyRevocationJobName(subscription *maasv1alpha1.MaaSSubscription) string {
 	const maxJobNameForGeneratedPods = 57
-	return aitenantBoundedName("maas-api-revoke-sub-", subscription.Namespace+"-"+subscription.Name, string(subscription.UID), maxJobNameForGeneratedPods)
+	return tenantreconcile.BoundedName("maas-api-revoke-sub-", subscription.Namespace+"-"+subscription.Name, string(subscription.UID), maxJobNameForGeneratedPods)
 }
 
 // updateStatus returns the status write error so Reconcile can hand it to controller-runtime.
